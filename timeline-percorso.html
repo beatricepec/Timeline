@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il mio percorso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F8F6;
+    --ink:#17262C;
+    --muted:#6B7A80;
+    --grid:#E1E6E3;
+    --grid-strong:#CBD3CF;
+    --work:#1F4E5F;
+    --edu:#A3701E;
+    --act:#5A7150;
+    --row:36px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);}
+  body{
+    font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    padding:28px 22px 34px;
+  }
+  .wrap{max-width:860px;margin:0 auto;}
+
+  h1{font-size:27px;line-height:1.1;font-weight:700;letter-spacing:-.015em;margin:0 0 6px;}
+  .sub{margin:0 0 18px;font-size:14px;color:var(--muted);max-width:60ch;line-height:1.5;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:20px;}
+  .legend span{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);font-weight:500;}
+  .legend i{width:16px;height:7px;border-radius:2px;display:block;}
+
+  .chart{position:relative;}
+  .gridlayer{position:absolute;inset:26px 0 0 0;pointer-events:none;}
+  .gridlayer .v{position:absolute;top:0;bottom:0;width:1px;background:var(--grid);}
+  .gridlayer .v.major{background:var(--grid-strong);}
+
+  .axis{position:relative;height:26px;border-bottom:1px solid var(--grid-strong);}
+  .axis .y{
+    position:absolute;top:2px;
+    font-family:"Archivo Narrow","Archivo",sans-serif;
+    font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em;
+  }
+
+  .rows{position:relative;padding-top:12px;}
+  .row{position:relative;height:var(--row);}
+  .label{
+    position:absolute;top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-size:13px;font-weight:600;line-height:20px;letter-spacing:-.005em;color:var(--ink);
+  }
+  .label svg{width:14px;height:14px;vertical-align:-2px;margin-right:5px;fill:none;
+    stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .label .org{font-weight:400;color:var(--muted);font-size:12px;}
+  .bar{position:absolute;top:23px;height:8px;border-radius:2px;background:var(--c);transform-origin:left center;}
+  .bar.point{width:9px!important;height:9px;top:22px;border-radius:2px;transform:rotate(45deg);transform-origin:center;}
+  .bar.ongoing{
+    -webkit-mask-image:linear-gradient(to right,#000 62%,transparent 100%);
+    mask-image:linear-gradient(to right,#000 62%,transparent 100%);
+  }
+
+  .foot{margin-top:24px;font-size:11.5px;color:var(--muted);line-height:1.6;}
+
+  @media (prefers-reduced-motion: no-preference){
+    .bar{animation:grow .5s cubic-bezier(.2,.7,.3,1) both;}
+    .bar.point{animation:pop .4s cubic-bezier(.2,.7,.3,1) both;}
+    @keyframes grow{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+    @keyframes pop{from{transform:rotate(45deg) scale(0);opacity:0}to{transform:rotate(45deg) scale(1);opacity:1}}
+  }
+
+  @media (max-width:620px){
+    :root{--row:33px}
+    body{padding:20px 14px 26px}
+    h1{font-size:22px}
+    .label{font-size:11.5px}
+    .label .org{font-size:10.5px}
+    .label svg{width:12px;height:12px;margin-right:4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Il mio percorso</h1>
+  <p class="sub">Ruoli, formazione e attività dal 2012 a oggi, in ordine cronologico. Per aggiungere una tappa, modifica l'elenco <code>TAPPE</code> in fondo al file.</p>
+
+  <div class="legend">
+    <span><i style="background:var(--work)"></i>Esperienze professionali</span>
+    <span><i style="background:var(--edu)"></i>Formazione</span>
+    <span><i style="background:var(--act)"></i>Corsi e attività</span>
+  </div>
+
+  <div class="chart" id="chart"></div>
+
+  <p class="foot">I rombi indicano tappe puntuali; la barra sfumata a destra indica l'attività in corso.</p>
+</div>
+
+<script>
+/* ————————————————————————————————————————————————
+   TAPPE — aggiungi qui le nuove voci.
+   g  : "lavoro" | "formazione" | "attivita"   (colore)
+   ic : "valigia" | "laurea" | "mondo" | "libro" | "microfono" | "scudo" | "penna" | "persone"
+   da / a : "AAAA-MM"   ·   ora:true = in corso   ·   punto:true = evento singolo
+   ———————————————————————————————————————————————— */
+const TAPPE = [
+  {g:"formazione", ic:"laurea",    t:"Laurea triennale in Lettere Moderne", o:"Sapienza", da:"2012-10", a:"2015-07"},
+  {g:"formazione", ic:"laurea",    t:"Laurea magistrale in Filologia Moderna", o:"Sapienza", da:"2015-10", a:"2017-09"},
+  {g:"formazione", ic:"mondo",     t:"Erasmus+", o:"Durham University", da:"2016-10", a:"2017-03"},
+  {g:"formazione", ic:"laurea",    t:"Dottorato in Studi italianistici", o:"Università di Pisa", da:"2017-10", a:"2021-12"},
+  {g:"attivita",   ic:"mondo",     t:"Scuola di Politiche", o:"", da:"2018-09", a:"2019-06"},
+  {g:"lavoro",     ic:"microfono", t:"Media & Communication Officer", o:"Leonardo", da:"2019-09", a:"2022-04"},
+  {g:"attivita",   ic:"persone",   t:"Scuola Politica “Vivere nella comunità”", o:"Fondazione Nuovo Millennio", da:"2021-01", a:"2021-12"},
+  {g:"lavoro",     ic:"valigia",   t:"Communication Analyst", o:"Comin & Partners", da:"2022-04", a:"2022-12"},
+  {g:"formazione", ic:"libro",     t:"Executive Programme in Corporate Communication", o:"Luiss Business School", da:"2022-10", a:"2023-10"},
+  {g:"lavoro",     ic:"valigia",   t:"Communication & Sustainability Consultant", o:"Comin & Partners", da:"2023-01", a:"2025-06"},
+  {g:"attivita",   ic:"mondo",     t:"ISPI Future Leaders", o:"ISPI", da:"2023-01", a:"2024-12"},
+  {g:"formazione", ic:"laurea",    t:"Master II livello in Geopolitica e sicurezza globale", o:"Sapienza", da:"2024-02", a:"2025-03"},
+  {g:"attivita",   ic:"libro",     t:"Link Media Festival Academy", o:"ItalyPost", da:"2024-09", punto:true},
+  {g:"attivita",   ic:"scudo",     t:"Tecniche avanzate di human intelligence", o:"Istituto Gino Germani", da:"2025-05", punto:true},
+  {g:"lavoro",     ic:"valigia",   t:"Senior Communication Consultant", o:"Comin & Partners", da:"2025-07", a:"2026-07"},
+  {g:"attivita",   ic:"scudo",     t:"Humint e sicurezza operativa", o:"Istituto Gino Germani", da:"2025-09", a:"2025-10"},
+  {g:"attivita",   ic:"penna",     t:"Scuola di giornalismo internazionale", o:"Associazione stampa estera", da:"2025-11", a:"2025-12"},
+  {g:"formazione", ic:"penna",     t:"Corso executive in Giornalismo e comunicazione multimediale", o:"Luiss", da:"2026-01", a:"2026-02"},
+  {g:"attivita",   ic:"penna",     t:"Redattrice ricerca geoeconomia", o:"A2A · Scuola Politica", da:"2026-03", punto:true},
+  {g:"attivita",   ic:"persone",   t:"German Italian Young Leaders Dialogue", o:"Spinelli Forum, ISPI", da:"2026-03", a:"2026-05"},
+  {g:"attivita",   ic:"microfono", t:"Festival Economia di Trento — panel", o:"", da:"2026-06", punto:true},
+  {g:"lavoro",     ic:"persone",   t:"Alumni Engagement & Communication Senior Professional", o:"Luiss Guido Carli", da:"2026-07", ora:true},
+];
+
+const COLORI = {lavoro:"var(--work)", formazione:"var(--edu)", attivita:"var(--act)"};
+
+const ICONE = {
+  valigia:'<rect x="2.5" y="7" width="19" height="13" rx="2"/><path d="M8.5 7V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V7"/>',
+  laurea:'<path d="M12 4 22 9l-10 5L2 9l10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/>',
+  mondo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/>',
+  libro:'<path d="M3 4.5h6a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H3V4.5Z"/><path d="M21 4.5h-6a3 3 0 0 0-3 3V20a2.5 2.5 0 0 1 2.5-2.5H21V4.5Z"/>',
+  microfono:'<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5"/>',
+  scudo:'<path d="M12 2.5 20 6v6c0 5-3.4 8.2-8 9.5C7.4 20.2 4 17 4 12V6l8-3.5Z"/>',
+  penna:'<path d="M15.5 3.5 20.5 8.5 8 21H3v-5L15.5 3.5Z"/><path d="M13 6 18 11"/>',
+  persone:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.6"/><path d="M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/>',
+};
+
+const D0 = 2012.5, D1 = 2027.3;
+const dec = s => { const [y,m] = s.split("-").map(Number); return y + (m-1)/12; };
+const pct = v => ((v - D0) / (D1 - D0)) * 100;
+
+const chart = document.getElementById("chart");
+
+const grid = document.createElement("div");
+grid.className = "gridlayer";
+for (let y = 2013; y <= 2027; y++){
+  const v = document.createElement("div");
+  v.className = "v" + (y % 2 ? " major" : "");
+  v.style.left = pct(y) + "%";
+  grid.appendChild(v);
+}
+
+const axis = document.createElement("div");
+axis.className = "axis";
+for (let y = 2013; y <= 2027; y += 2){
+  const l = document.createElement("div");
+  l.className = "y";
+  l.textContent = y;
+  const p = pct(y);
+  if (p > 90){ l.style.right = (100 - p) + "%"; }
+  else { l.style.left = p + "%"; l.style.transform = "translateX(-50%)"; }
+  axis.appendChild(l);
+}
+chart.appendChild(axis);
+chart.appendChild(grid);
+
+const rows = document.createElement("div");
+rows.className = "rows";
+
+let delay = 0;
+TAPPE.slice().sort((a,b) => dec(a.da) - dec(b.da)).forEach(v => {
+  const col = COLORI[v.g] || "var(--muted)";
+  const row = document.createElement("div");
+  row.className = "row";
+  row.style.setProperty("--c", col);
+
+  const s = dec(v.da);
+  const e = v.ora ? D1 : (v.a ? dec(v.a) : s + 1/12);
+  const ps = pct(s), pe = pct(e);
+
+  const bar = document.createElement("div");
+  bar.className = "bar" + (v.punto ? " point" : "") + (v.ora ? " ongoing" : "");
+  bar.style.left = ps + "%";
+  if (!v.punto) bar.style.width = "max(6px," + (pe - ps) + "%)";
+  bar.style.animationDelay = (delay += 28) + "ms";
+  bar.title = v.t + (v.o ? " — " + v.o : "");
+  row.appendChild(bar);
+
+  const lab = document.createElement("div");
+  lab.className = "label";
+  const svg = ICONE[v.ic] ? `<svg viewBox="0 0 24 24" style="color:${col}" aria-hidden="true">${ICONE[v.ic]}</svg>` : "";
+  lab.innerHTML = svg + v.t + (v.o ? ` <span class="org">${v.o}</span>` : "");
+  if (ps > 50){
+    lab.style.right = (100 - Math.max(pe, ps + 1)) + "%";
+    lab.style.textAlign = "right";
+    lab.style.maxWidth = Math.max(pe, ps + 1) + "%";
+  } else {
+    lab.style.left = ps + "%";
+    lab.style.maxWidth = (100 - ps) + "%";
+  }
+  row.appendChild(lab);
+  rows.appendChild(row);
+});
+
+chart.appendChild(rows);
+</script>
+</body>
+</html>
