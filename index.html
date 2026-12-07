@@ -1,217 +1,319 @@
-<!doctype html>
+<<!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Il mio percorso</title>
+<title>Il mio percorso per aree</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --paper:#F7F8F6;
-    --ink:#17262C;
-    --muted:#6B7A80;
-    --grid:#E1E6E3;
-    --grid-strong:#CBD3CF;
-    --work:#1F4E5F;
-    --edu:#A3701E;
-    --act:#5A7150;
-    --row:36px;
+  :root {
+    --carta: #fbfaf7;
+    --inchiostro: #1f2328;
+    --tenue: #6b6f76;
+    --linea: #e6e2da;
+    --cella: #ffffff;
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:var(--paper);}
-  body{
-    font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-    color:var(--ink);
-    -webkit-font-smoothing:antialiased;
-    padding:28px 22px 34px;
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--carta); color: var(--inchiostro);
+    font: 13px/1.4 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   }
-  .wrap{max-width:860px;margin:0 auto;}
-
-  h1{font-size:27px;line-height:1.1;font-weight:700;letter-spacing:-.015em;margin:0 0 6px;}
-  .sub{margin:0 0 18px;font-size:14px;color:var(--muted);max-width:60ch;line-height:1.5;}
-
-  .legend{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:20px;}
-  .legend span{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);font-weight:500;}
-  .legend i{width:16px;height:7px;border-radius:2px;display:block;}
-
-  .chart{position:relative;}
-  .gridlayer{position:absolute;inset:26px 0 0 0;pointer-events:none;}
-  .gridlayer .v{position:absolute;top:0;bottom:0;width:1px;background:var(--grid);}
-  .gridlayer .v.major{background:var(--grid-strong);}
-
-  .axis{position:relative;height:26px;border-bottom:1px solid var(--grid-strong);}
-  .axis .y{
-    position:absolute;top:2px;
-    font-family:"Archivo Narrow","Archivo",sans-serif;
-    font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em;
+  .pagina { max-width: 1240px; margin: 0 auto; padding: 28px 20px 36px; }
+  header h1 {
+    font: 600 26px/1.15 Fraunces, Georgia, serif; margin: 0 0 4px; letter-spacing: -0.01em;
   }
+  header p { margin: 0 0 22px; color: var(--tenue); }
 
-  .rows{position:relative;padding-top:12px;}
-  .row{position:relative;height:var(--row);}
-  .label{
-    position:absolute;top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    font-size:13px;font-weight:600;line-height:20px;letter-spacing:-.005em;color:var(--ink);
+  /* ---------- griglia aree × fasi ---------- */
+  .griglia {
+    display: grid;
+    grid-template-columns: 200px repeat(var(--nfasi), minmax(0, 1fr));
+    border-top: 1px solid var(--linea);
   }
-  .label svg{width:14px;height:14px;vertical-align:-2px;margin-right:5px;fill:none;
-    stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
-  .label .org{font-weight:400;color:var(--muted);font-size:12px;}
-  .bar{position:absolute;top:23px;height:8px;border-radius:2px;background:var(--c);transform-origin:left center;}
-  .bar.point{width:9px!important;height:9px;top:22px;border-radius:2px;transform:rotate(45deg);transform-origin:center;}
-  .bar.ongoing{
-    -webkit-mask-image:linear-gradient(to right,#000 62%,transparent 100%);
-    mask-image:linear-gradient(to right,#000 62%,transparent 100%);
+  .fase {
+    padding: 12px 12px 10px; border-left: 1px solid var(--linea);
+    border-bottom: 2px solid var(--inchiostro);
   }
+  .fase .anni { font-weight: 600; font-size: 12px; letter-spacing: .04em; color: var(--tenue); }
+  .fase .nome { font: 600 15px/1.2 Fraunces, Georgia, serif; margin-top: 2px; }
+  .angolo { border-bottom: 2px solid var(--inchiostro); padding: 12px 12px 10px 0;
+            font-size: 11px; color: var(--tenue); display: flex; align-items: flex-end; }
 
-  .foot{margin-top:24px;font-size:11.5px;color:var(--muted);line-height:1.6;}
-
-  @media (prefers-reduced-motion: no-preference){
-    .bar{animation:grow .5s cubic-bezier(.2,.7,.3,1) both;}
-    .bar.point{animation:pop .4s cubic-bezier(.2,.7,.3,1) both;}
-    @keyframes grow{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
-    @keyframes pop{from{transform:rotate(45deg) scale(0);opacity:0}to{transform:rotate(45deg) scale(1);opacity:1}}
+  .area {
+    padding: 14px 14px 14px 0; border-bottom: 1px solid var(--linea);
+    display: flex; flex-direction: column; gap: 6px;
   }
+  .area .tit { display: flex; align-items: center; gap: 8px; font: 600 15px/1.2 Fraunces, Georgia, serif; }
+  .area .tit svg { flex: none; }
+  .area .sotto { color: var(--tenue); font-size: 11.5px; }
+  .striscia { display: flex; gap: 2px; margin-top: 4px; }
+  .striscia span { flex: 1; height: 8px; border-radius: 2px; background: var(--linea); }
+  .striscia-anni { display: flex; justify-content: space-between; font-size: 10px; color: var(--tenue); }
 
-  @media (max-width:620px){
-    :root{--row:33px}
-    body{padding:20px 14px 26px}
-    h1{font-size:22px}
-    .label{font-size:11.5px}
-    .label .org{font-size:10.5px}
-    .label svg{width:12px;height:12px;margin-right:4px}
+  .cella {
+    border-left: 1px solid var(--linea); border-bottom: 1px solid var(--linea);
+    padding: 10px; display: flex; flex-direction: column; gap: 6px; min-height: 56px;
+  }
+  .cella.piena { background: color-mix(in srgb, var(--c) 6%, var(--cella)); }
+  .vuota { color: var(--linea); font-size: 18px; line-height: 1; padding-left: 2px; }
+
+  .voce { border-left: 3px solid var(--c); padding: 2px 0 2px 8px; }
+  .voce.punto { border-left-style: dotted; }
+  .voce .t { font-weight: 600; }
+  .voce .o { color: var(--tenue); font-size: 12px; }
+  .voce .d { color: color-mix(in srgb, var(--c) 75%, #000); font-size: 11.5px; font-weight: 500; }
+  .ora { display: inline-block; font-size: 10px; font-weight: 600; letter-spacing: .03em;
+         color: #fff; background: var(--c); border-radius: 8px; padding: 0 6px; margin-left: 4px; vertical-align: 1px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 12px;
+    background: var(--cella); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); font-size: 12px;
+  }
+  .chip b { font-weight: 600; font-size: 10.5px; color: color-mix(in srgb, var(--c) 80%, #000);
+            text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+  .bandiere { display: inline-flex; gap: 2px; flex: none; }
+  .bandiere img { width: 16px; height: 11px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+
+  footer { margin-top: 14px; color: var(--tenue); font-size: 11px; }
+
+  /* schermi stretti: ogni area diventa una scheda con le fasi in colonna */
+  @media (max-width: 760px) {
+    .griglia { display: block; border-top: 0; }
+    .fase, .angolo { display: none; }
+    .area { padding: 18px 0 8px; border-bottom: 0; }
+    .cella { border-left: 0; border-radius: 6px; margin-bottom: 6px; }
+    .cella.vuota-cella { display: none; }
+    .cella::before { content: attr(data-fase); font-size: 11px; font-weight: 600; color: var(--tenue); }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Il mio percorso</h1>
-  <p class="sub">Ruoli, formazione e attività dal 2012 a oggi, in ordine cronologico. Per aggiungere una tappa, modifica l'elenco <code>TAPPE</code> in fondo al file.</p>
-
-  <div class="legend">
-    <span><i style="background:var(--work)"></i>Esperienze professionali</span>
-    <span><i style="background:var(--edu)"></i>Formazione</span>
-    <span><i style="background:var(--act)"></i>Corsi e attività</span>
-  </div>
-
-  <div class="chart" id="chart"></div>
-
-  <p class="foot">I rombi indicano tappe puntuali; la barra sfumata a destra indica l'attività in corso.</p>
+<div class="pagina">
+  <header>
+    <h1>Il mio percorso, area per area</h1>
+    <p>Le righe sono le aree tematiche, le colonne le fasi della vita. La striscia sotto ogni area mostra gli anni in cui è stata attiva (più è scura, più cose in quell'anno).</p>
+  </header>
+  <div class="griglia" id="mappa"></div>
+  <footer id="nota"></footer>
 </div>
 
 <script>
-/* ————————————————————————————————————————————————
-   TAPPE — aggiungi qui le nuove voci.
-   g  : "lavoro" | "formazione" | "attivita"   (colore)
-   ic : "valigia" | "laurea" | "mondo" | "libro" | "microfono" | "scudo" | "penna" | "persone"
-   da / a : "AAAA-MM"   ·   ora:true = in corso   ·   punto:true = evento singolo
-   ———————————————————————————————————————————————— */
-const TAPPE = [
-  {g:"formazione", ic:"laurea",    t:"Laurea triennale in Lettere Moderne", o:"Sapienza", da:"2012-10", a:"2015-07"},
-  {g:"formazione", ic:"laurea",    t:"Laurea magistrale in Filologia Moderna", o:"Sapienza", da:"2015-10", a:"2017-09"},
-  {g:"formazione", ic:"mondo",     t:"Erasmus+", o:"Durham University", da:"2016-10", a:"2017-03"},
-  {g:"formazione", ic:"laurea",    t:"Dottorato in Studi italianistici", o:"Università di Pisa", da:"2017-10", a:"2021-12"},
-  {g:"attivita",   ic:"mondo",     t:"Scuola di Politiche", o:"", da:"2018-09", a:"2019-06"},
-  {g:"lavoro",     ic:"microfono", t:"Media & Communication Officer", o:"Leonardo", da:"2019-09", a:"2022-04"},
-  {g:"attivita",   ic:"persone",   t:"Scuola Politica “Vivere nella comunità”", o:"Fondazione Nuovo Millennio", da:"2021-01", a:"2021-12"},
-  {g:"lavoro",     ic:"valigia",   t:"Communication Analyst", o:"Comin & Partners", da:"2022-04", a:"2022-12"},
-  {g:"formazione", ic:"libro",     t:"Executive Programme in Corporate Communication", o:"Luiss Business School", da:"2022-10", a:"2023-10"},
-  {g:"lavoro",     ic:"valigia",   t:"Communication & Sustainability Consultant", o:"Comin & Partners", da:"2023-01", a:"2025-06"},
-  {g:"attivita",   ic:"mondo",     t:"ISPI Future Leaders", o:"ISPI", da:"2023-01", a:"2024-12"},
-  {g:"formazione", ic:"laurea",    t:"Master II livello in Geopolitica e sicurezza globale", o:"Sapienza", da:"2024-02", a:"2025-03"},
-  {g:"attivita",   ic:"libro",     t:"Link Media Festival Academy", o:"ItalyPost", da:"2024-09", punto:true},
-  {g:"attivita",   ic:"scudo",     t:"Tecniche avanzate di human intelligence", o:"Istituto Gino Germani", da:"2025-05", punto:true},
-  {g:"lavoro",     ic:"valigia",   t:"Senior Communication Consultant", o:"Comin & Partners", da:"2025-07", a:"2026-07"},
-  {g:"attivita",   ic:"scudo",     t:"Humint e sicurezza operativa", o:"Istituto Gino Germani", da:"2025-09", a:"2025-10"},
-  {g:"attivita",   ic:"penna",     t:"Scuola di giornalismo internazionale", o:"Associazione stampa estera", da:"2025-11", a:"2025-12"},
-  {g:"formazione", ic:"penna",     t:"Corso executive in Giornalismo e comunicazione multimediale", o:"Luiss", da:"2026-01", a:"2026-02"},
-  {g:"attivita",   ic:"penna",     t:"Redattrice ricerca geoeconomia", o:"A2A · Scuola Politica", da:"2026-03", punto:true},
-  {g:"attivita",   ic:"persone",   t:"German Italian Young Leaders Dialogue", o:"Spinelli Forum, ISPI", da:"2026-03", a:"2026-05"},
-  {g:"attivita",   ic:"microfono", t:"Festival Economia di Trento — panel", o:"", da:"2026-06", punto:true},
-  {g:"lavoro",     ic:"persone",   t:"Alumni Engagement & Communication Senior Professional", o:"Luiss Guido Carli", da:"2026-07", ora:true},
+/* =====================================================================
+   1. LE FASI (le colonne). Quando arriva una fase nuova, aggiungi una riga.
+   ===================================================================== */
+const FASI = [
+  {nome:"Le radici umanistiche",          da:2012, a:2016},
+  {nome:"Ricerca e prime esperienze",     da:2017, a:2021},
+  {nome:"Comunicazione e geopolitica",    da:2022, a:2024},
+  {nome:"Consolidamento e mondo",         da:2025, a:2027},
 ];
 
-const COLORI = {lavoro:"var(--work)", formazione:"var(--edu)", attivita:"var(--act)"};
+/* =====================================================================
+   2. LE AREE (le righe), nell'ordine in cui compaiono.
+   icona: libro, mondo, persone, aereo, penna, valigia, stella
+   compatto:true mostra le voci come etichette piccole (utile per i viaggi)
+   ===================================================================== */
+const AREE = [
+  {id:"letteratura", nome:"Letteratura",                    sotto:"Studi umanistici e ricerca",            colore:"#7b4f93", icona:"libro"},
+  {id:"geopolitica", nome:"Geopolitica e relazioni internazionali", sotto:"Formazione, scuole e programmi", colore:"#2c6e8f", icona:"mondo"},
+  {id:"network",     nome:"Network",                        sotto:"Fellowship e membership",               colore:"#c0782a", icona:"persone"},
+  {id:"viaggi",      nome:"Viaggi",                         sotto:"Paesi e cammini",                       colore:"#3b8a5c", icona:"aereo", compatto:true},
+  {id:"giornalismo", nome:"Giornalismo e comunicazione",    sotto:"Formazione, redazione, interventi",     colore:"#b5474a", icona:"penna"},
+  {id:"lavoro",      nome:"Lavoro",                         sotto:"Ruoli professionali",                   colore:"#44546a", icona:"valigia"},
+  {id:"talent",      nome:"Talent program e premi",         sotto:"Selezioni e riconoscimenti",            colore:"#a8861c", icona:"stella"},
+];
+
+/* =====================================================================
+   3. LE TAPPE. Una riga per voce, in qualsiasi ordine.
+   g  = id dell'area (vedi sopra)      t = titolo      o = ente ("" se non serve)
+   da = inizio "AAAA-MM" (oppure solo "AAAA" se conosci solo l'anno)
+   a  = fine "AAAA-MM"  |  ora:true se è in corso  |  punto:true se è un evento singolo
+   Solo per i viaggi: f = codici dei paesi separati da spazio (es. "fr ch")
+                      s = simbolo facoltativo, ad esempio "⛰️", "🏝️", "🥾"
+   ===================================================================== */
+const TAPPE = [
+  // Letteratura
+  {g:"letteratura", t:"Laurea triennale in Lettere moderne", o:"Sapienza Università di Roma", da:"2012-10", a:"2015-07"},
+  {g:"letteratura", t:"Laurea magistrale in Filologia moderna", o:"Sapienza Università di Roma", da:"2015-10", a:"2017-09"},
+  {g:"letteratura", t:"Erasmus+", o:"Durham University", da:"2016-10", a:"2017-03"},
+  {g:"letteratura", t:"Dottorato in Studi italianistici", o:"Università di Pisa", da:"2017-10", a:"2021-12"},
+  {g:"letteratura", t:"Premio Robert Nissim Haggiag", o:"Miglior tesi magistrale", da:"2018", punto:true},
+
+  // Geopolitica e relazioni internazionali
+  {g:"geopolitica", t:"Scuola di Politiche", o:"Politiche pubbliche e UE", da:"2018-09", a:"2019-06"},
+  {g:"geopolitica", t:"Scuola Politica “Vivere nella comunità”", o:"Fondazione Nuovo Millennio", da:"2021-01", a:"2021-12"},
+  {g:"geopolitica", t:"ISPI Future Leaders", o:"ISPI", da:"2023-01", a:"2024-12"},
+  {g:"geopolitica", t:"Master II livello in Geopolitica e sicurezza globale", o:"Sapienza Università di Roma", da:"2024-02", a:"2025-03"},
+  {g:"geopolitica", t:"Tecniche avanzate di human intelligence", o:"Istituto Gino Germani", da:"2025-05", punto:true},
+  {g:"geopolitica", t:"HUMINT e sicurezza operativa", o:"Istituto Gino Germani", da:"2025-09", a:"2025-10"},
+  {g:"geopolitica", t:"German Italian Young Leaders Dialogue – Spinelli Forum", o:"ISPI", da:"2026-03", a:"2026-05"},
+
+  // Network
+  {g:"network", t:"Junior Fellow", o:"Centro Studi Americani", da:"2021", ora:true},
+  {g:"network", t:"Membro del network", o:"Nova Talent", da:"2022", ora:true},
+  {g:"network", t:"Membro della Consulta giovanile", o:"Cortile dei Gentili", da:"2025", ora:true},
+  {g:"network", t:"Junior Fellow", o:"Villa Vigoni", da:"2026", ora:true},
+  {g:"network", t:"Membro esperto", o:"Bulgarian Institute for International Politics", da:"2026", ora:true},
+
+  // Viaggi
+  {g:"viaggi", t:"Vienna e Salisburgo", da:"2013-08", f:"at"},
+  {g:"viaggi", t:"Galles e Budapest", da:"2014-08", f:"gb-wls hu"},
+  {g:"viaggi", t:"Cicladi", da:"2016-08", f:"gr", s:"🏝️"},
+  {g:"viaggi", t:"Strasburgo e Lucerna", da:"2016-09", f:"fr ch"},
+  {g:"viaggi", t:"Val Badia", da:"2017-08", f:"it", s:"⛰️"},
+  {g:"viaggi", t:"Croazia", da:"2018-08", f:"hr"},
+  {g:"viaggi", t:"Bruxelles", da:"2019-03", f:"be"},
+  {g:"viaggi", t:"Marocco", da:"2019-08", f:"ma"},
+  {g:"viaggi", t:"Val di Fassa", da:"2020-08", f:"it", s:"⛰️"},
+  {g:"viaggi", t:"Creta e Olanda", da:"2021-08", f:"gr nl"},
+  {g:"viaggi", t:"Cinque Terre", da:"2021-09", f:"it", s:"🌊"},
+  {g:"viaggi", t:"Procida e Ischia", da:"2022-05", f:"it", s:"🏝️"},
+  {g:"viaggi", t:"Portogallo", da:"2022-08", f:"pt"},
+  {g:"viaggi", t:"Ventotene (Pasqua)", da:"2023-04", f:"it", s:"🏝️"},
+  {g:"viaggi", t:"Palermo", da:"2023-06", a:"2023-07", f:"it"},
+  {g:"viaggi", t:"Islanda e Giordania", da:"2023-08", f:"is jo"},
+  {g:"viaggi", t:"Lapponia svedese", da:"2023-12", f:"se", s:"❄️"},
+  {g:"viaggi", t:"Il cammino dell’intrepido Larth", da:"2024-04", f:"it", s:"🥾"},
+  {g:"viaggi", t:"Indonesia (Giava, Bali, Gili, Nusa Penida, Lombok)", da:"2024-08", f:"id", s:"🏝️"},
+  {g:"viaggi", t:"Egitto", da:"2025-04", f:"eg"},
+  {g:"viaggi", t:"Sentiero del Viandante", da:"2025-05", f:"it", s:"🥾"},
+  {g:"viaggi", t:"Stati Uniti e Sardegna", da:"2025-08", f:"us it"},
+  {g:"viaggi", t:"Varsavia", da:"2025-12", f:"pl"},
+  {g:"viaggi", t:"Qatar", da:"2026-01", f:"qa"},
+  {g:"viaggi", t:"Copenhagen", da:"2026-05", f:"dk"},
+  {g:"viaggi", t:"Sentiero degli Dei, Costiera amalfitana, Capri", da:"2026-06", f:"it", s:"🥾"},
+  {g:"viaggi", t:"Bosnia, Montenegro, Croazia, Albania", da:"2026-08", f:"ba me hr al"},
+  {g:"viaggi", t:"Kosovo", da:"2026-11", f:"xk"},
+
+  // Giornalismo e comunicazione
+  {g:"giornalismo", t:"Executive Programme in Corporate Communication", o:"Luiss Business School", da:"2022-10", a:"2023-10"},
+  {g:"giornalismo", t:"Link Media Festival Academy", o:"ItalyPost", da:"2024-09", punto:true},
+  {g:"giornalismo", t:"Coordinatrice del comitato di redazione di “Comprendere”", o:"Comin & Partners", da:"2025-07", a:"2026-07"},
+  {g:"giornalismo", t:"Scuola di giornalismo internazionale", o:"Associazione Stampa Estera", da:"2025-11", a:"2025-12"},
+  {g:"giornalismo", t:"Corso executive in Giornalismo e comunicazione multimediale", o:"Luiss Guido Carli", da:"2026-01", a:"2026-02"},
+  {g:"giornalismo", t:"Speaker al Festival dell’Economia di Trento", o:"Panel “Chi decide davvero?”", da:"2026-05", punto:true},
+
+  // Lavoro
+  {g:"lavoro", t:"Media & Communication Officer", o:"Leonardo S.p.A.", da:"2019-09", a:"2022-04"},
+  {g:"lavoro", t:"Communication Analyst", o:"Comin & Partners", da:"2022-04", a:"2022-12"},
+  {g:"lavoro", t:"Communication & Sustainability Consultant", o:"Comin & Partners", da:"2023-01", a:"2025-06"},
+  {g:"lavoro", t:"Senior Communication Consultant", o:"Comin & Partners", da:"2025-07", a:"2026-07"},
+  {g:"lavoro", t:"Alumni Engagement & Communication Senior Professional", o:"Università Luiss Guido Carli", da:"2026-07", ora:true},
+
+  // Talent program e premi
+  {g:"talent", t:"Giovani Talenti in Europa", o:"Radio24", da:"2016", punto:true},
+  {g:"talent", t:"Adecco CEO for One Month (top 20)", o:"Adecco", da:"2019", punto:true},
+  {g:"talent", t:"Youth in Action for SDGs", o:"", da:"2019", punto:true},
+  {g:"talent", t:"BCG Future Makers", o:"Boston Consulting Group", da:"2021", punto:true},
+  {g:"talent", t:"Leonardo 4 SDGs", o:"Leonardo", da:"2021", punto:true},
+  {g:"talent", t:"FTxBocconi Talent Challenge", o:"Financial Times × Bocconi", da:"2022", punto:true},
+];
+
+/* =====================================================================
+   Da qui in giù non serve toccare nulla.
+   ===================================================================== */
+const MESI = ["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+const OGGI = new Date().getFullYear();
+const ANNO0 = FASI[0].da, ANNO1 = Math.min(FASI[FASI.length-1].a, OGGI);
+
+const leggi = s => { const [y, m] = s.split("-").map(Number); return {y, m: m || null}; };
+const mese = d => d.m ? MESI[d.m-1] + " " : "";
+function quando(v) {
+  if (!v.da) return "in corso";
+  const a = leggi(v.da);
+  if (v.punto) return mese(a) + a.y;
+  if (v.ora)   return (a.m ? mese(a) + a.y + " – oggi" : "dal " + a.y);
+  if (!v.a)    return mese(a) + a.y;
+  const b = leggi(v.a);
+  if (a.y === b.y) return (a.m ? MESI[a.m-1] + "–" : "") + mese(b) + b.y;
+  return mese(a) + a.y + " – " + mese(b) + b.y;
+}
+function anniAttivi(v) {
+  if (!v.da) return [OGGI];
+  const a = leggi(v.da).y;
+  const b = v.a ? leggi(v.a).y : v.ora ? OGGI : a;
+  const out = []; for (let y = a; y <= b; y++) out.push(y); return out;
+}
+function faseDi(v) {
+  if (!v.da) return FASI.length - 1;
+  const y = leggi(v.da).y;
+  const i = FASI.findIndex(f => y >= f.da && y <= f.a);
+  return i < 0 ? (y < FASI[0].da ? 0 : FASI.length - 1) : i;
+}
+const ordina = (x, y) => (x.da || "9999").localeCompare(y.da || "9999");
 
 const ICONE = {
-  valigia:'<rect x="2.5" y="7" width="19" height="13" rx="2"/><path d="M8.5 7V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V7"/>',
-  laurea:'<path d="M12 4 22 9l-10 5L2 9l10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/>',
-  mondo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/>',
-  libro:'<path d="M3 4.5h6a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H3V4.5Z"/><path d="M21 4.5h-6a3 3 0 0 0-3 3V20a2.5 2.5 0 0 1 2.5-2.5H21V4.5Z"/>',
-  microfono:'<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5"/>',
-  scudo:'<path d="M12 2.5 20 6v6c0 5-3.4 8.2-8 9.5C7.4 20.2 4 17 4 12V6l8-3.5Z"/>',
-  penna:'<path d="M15.5 3.5 20.5 8.5 8 21H3v-5L15.5 3.5Z"/><path d="M13 6 18 11"/>',
-  persone:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.6"/><path d="M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/>',
+  libro:   '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/>',
+  mondo:   '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.3 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.3-3.5-8.5s1-6 3.5-8.5z"/>',
+  persone: '<circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.3"/><path d="M3.5 19c.5-3.2 2.8-5 5.5-5s5 1.8 5.5 5M14.5 14.3c2.6-.5 5.3.9 6 4.2"/>',
+  aereo:   '<path d="M10.5 13.5 4 11l1.5-1.5 7 .5 4-4c1-1 2.6-1.3 3-.9.4.4.1 2-.9 3l-4 4 .5 7L13.6 20l-2.5-6.5L8 16.5V19l-1.5 1.5-1-3.5-3.5-1L3.5 14.5H6z"/>',
+  penna:   '<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3"/>',
+  valigia: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.5c0-.6.4-1 1-1h4c.6 0 1 .4 1 1v2M3.5 12.5h17"/>',
+  stella:  '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
 };
+const icona = (n, c) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${ICONE[n] || ""}</svg>`;
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const bandiere = v => v.f ? `<span class="bandiere">${v.f.split(" ").map(c =>
+  `<img src="https://flagcdn.com/w40/${c}.png" alt="${c}" title="${c}" loading="lazy">`).join("")}</span>` : "";
 
-const D0 = 2012.5, D1 = 2027.3;
-const dec = s => { const [y,m] = s.split("-").map(Number); return y + (m-1)/12; };
-const pct = v => ((v - D0) / (D1 - D0)) * 100;
+function disegna() {
+  const g = document.getElementById("mappa");
+  g.style.setProperty("--nfasi", FASI.length);
+  let h = `<div class="angolo">Aree ↓ &nbsp; Fasi →</div>`;
+  FASI.forEach(f => {
+    const fine = f.a >= OGGI ? "oggi" : f.a;
+    h += `<div class="fase"><div class="anni">${f.da} – ${fine}</div><div class="nome">${esc(f.nome)}</div></div>`;
+  });
 
-const chart = document.getElementById("chart");
+  AREE.forEach(ar => {
+    const voci = TAPPE.filter(v => v.g === ar.id).sort(ordina);
+    const conta = {}; voci.forEach(v => anniAttivi(v).forEach(y => conta[y] = (conta[y] || 0) + 1));
+    const max = Math.max(1, ...Object.values(conta));
+    let striscia = "";
+    for (let y = ANNO0; y <= ANNO1; y++) {
+      const n = conta[y] || 0;
+      const st = n ? `background:${ar.colore};opacity:${(0.35 + 0.65 * n / max).toFixed(2)}` : "";
+      striscia += `<span title="${y}: ${n} ${n === 1 ? "voce" : "voci"}" style="${st}"></span>`;
+    }
+    h += `<div class="area" style="--c:${ar.colore}">
+            <div class="tit">${icona(ar.icona, ar.colore)}<span>${esc(ar.nome)}</span></div>
+            <div class="sotto">${esc(ar.sotto)} · ${voci.length}</div>
+            <div class="striscia">${striscia}</div>
+            <div class="striscia-anni"><span>${ANNO0}</span><span>${ANNO1}</span></div>
+          </div>`;
 
-const grid = document.createElement("div");
-grid.className = "gridlayer";
-for (let y = 2013; y <= 2027; y++){
-  const v = document.createElement("div");
-  v.className = "v" + (y % 2 ? " major" : "");
-  v.style.left = pct(y) + "%";
-  grid.appendChild(v);
+    FASI.forEach((f, i) => {
+      const qui = voci.filter(v => faseDi(v) === i);
+      const etichetta = `${f.nome} · ${f.da}–${f.a >= OGGI ? "oggi" : f.a}`;
+      if (!qui.length) {
+        h += `<div class="cella vuota-cella" data-fase="${esc(etichetta)}" style="--c:${ar.colore}"><span class="vuota">·</span></div>`;
+        return;
+      }
+      let dentro;
+      if (ar.compatto) {
+        dentro = `<div class="chips">` + qui.map(v =>
+          `<span class="chip"><b>${quando(v)}</b>${bandiere(v)}<span>${v.s ? v.s + " " : ""}${esc(v.t)}</span></span>`).join("") + `</div>`;
+      } else {
+        dentro = qui.map(v => `
+          <div class="voce${v.punto ? " punto" : ""}">
+            <div class="t">${esc(v.t)}${v.ora || !v.da ? `<span class="ora">in corso</span>` : ""}</div>
+            ${v.o ? `<div class="o">${esc(v.o)}</div>` : ""}
+            ${v.da ? `<div class="d">${quando(v)}</div>` : ""}
+          </div>`).join("");
+      }
+      h += `<div class="cella piena" data-fase="${esc(etichetta)}" style="--c:${ar.colore}">${dentro}</div>`;
+    });
+  });
+  g.innerHTML = h;
+
+  const viaggi = TAPPE.filter(v => v.g === "viaggi");
+  const paesi = new Set(viaggi.flatMap(v => v.f ? v.f.split(" ") : [])).size;
+  document.getElementById("nota").textContent =
+    `${TAPPE.length} tappe · ${AREE.length} aree · ${viaggi.length} viaggi in ${paesi} paesi. Bordo pieno = periodo, bordo puntinato = evento singolo.`;
 }
-
-const axis = document.createElement("div");
-axis.className = "axis";
-for (let y = 2013; y <= 2027; y += 2){
-  const l = document.createElement("div");
-  l.className = "y";
-  l.textContent = y;
-  const p = pct(y);
-  if (p > 90){ l.style.right = (100 - p) + "%"; }
-  else { l.style.left = p + "%"; l.style.transform = "translateX(-50%)"; }
-  axis.appendChild(l);
-}
-chart.appendChild(axis);
-chart.appendChild(grid);
-
-const rows = document.createElement("div");
-rows.className = "rows";
-
-let delay = 0;
-TAPPE.slice().sort((a,b) => dec(a.da) - dec(b.da)).forEach(v => {
-  const col = COLORI[v.g] || "var(--muted)";
-  const row = document.createElement("div");
-  row.className = "row";
-  row.style.setProperty("--c", col);
-
-  const s = dec(v.da);
-  const e = v.ora ? D1 : (v.a ? dec(v.a) : s + 1/12);
-  const ps = pct(s), pe = pct(e);
-
-  const bar = document.createElement("div");
-  bar.className = "bar" + (v.punto ? " point" : "") + (v.ora ? " ongoing" : "");
-  bar.style.left = ps + "%";
-  if (!v.punto) bar.style.width = "max(6px," + (pe - ps) + "%)";
-  bar.style.animationDelay = (delay += 28) + "ms";
-  bar.title = v.t + (v.o ? " — " + v.o : "");
-  row.appendChild(bar);
-
-  const lab = document.createElement("div");
-  lab.className = "label";
-  const svg = ICONE[v.ic] ? `<svg viewBox="0 0 24 24" style="color:${col}" aria-hidden="true">${ICONE[v.ic]}</svg>` : "";
-  lab.innerHTML = svg + v.t + (v.o ? ` <span class="org">${v.o}</span>` : "");
-  if (ps > 50){
-    lab.style.right = (100 - Math.max(pe, ps + 1)) + "%";
-    lab.style.textAlign = "right";
-    lab.style.maxWidth = Math.max(pe, ps + 1) + "%";
-  } else {
-    lab.style.left = ps + "%";
-    lab.style.maxWidth = (100 - ps) + "%";
-  }
-  row.appendChild(lab);
-  rows.appendChild(row);
-});
-
-chart.appendChild(rows);
+disegna();
 </script>
 </body>
 </html>
